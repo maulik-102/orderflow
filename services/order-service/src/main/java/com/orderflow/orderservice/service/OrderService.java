@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface OrderService {
 
-    public OrdersResponseDTO createOrder(OrdersRequestDTO orderRequest);
+    public OrdersResponseDTO createOrder(OrdersRequestDTO orderRequest, String idempotencyKey);
 
     public List<OrdersResponseDTO> retrieveAllOrders();
 

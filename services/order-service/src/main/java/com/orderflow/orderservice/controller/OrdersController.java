@@ -3,13 +3,15 @@ package com.orderflow.orderservice.controller;
 import com.orderflow.orderservice.DTO.OrdersRequestDTO;
 import com.orderflow.orderservice.DTO.OrdersResponseDTO;
 import com.orderflow.orderservice.service.OrderService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
-@RestController("/orders")
+@RestController
+@RequestMapping("/orders")
 public class OrdersController {
 
     private final OrderService orderService;
@@ -31,12 +33,15 @@ public class OrdersController {
     }
 
     @PostMapping
-    public ResponseEntity<OrdersResponseDTO> createOrder(@RequestBody OrdersRequestDTO orderRequest) {
-        {
-            OrdersResponseDTO response = orderService.createOrder(orderRequest);
-            return ResponseEntity.ok().body(response);
-        }
-
+    public ResponseEntity<OrdersResponseDTO> createOrder(
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @RequestBody OrdersRequestDTO orderRequest
+    ) {
+        OrdersResponseDTO response = orderService.createOrder(orderRequest, idempotencyKey);
+        var location = ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{orderId}")
+                .buildAndExpand(response.getOrderId())
+                .toUri();
+        return ResponseEntity.accepted().location(location).body(response);
     }
-
 }

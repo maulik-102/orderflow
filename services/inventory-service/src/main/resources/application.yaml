@@ -1,5 +1,47 @@
 spring:
   application:
     name: inventory-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/inventorydb}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: inventory-service
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
 server:
   port: 8081
+
+app:
+  outbox:
+    publish-delay-ms: ${OUTBOX_PUBLISH_DELAY_MS:500}
+  kafka:
+    partitions: ${KAFKA_PARTITIONS:12}
+    replication-factor: ${KAFKA_REPLICATION_FACTOR:1}
+    inventory-commands-topic: inventory.commands
+  inventory:
+    admin-token: ${INVENTORY_ADMIN_TOKEN:}
+    expiry-scan-delay-ms: ${INVENTORY_EXPIRY_SCAN_DELAY_MS:30000}

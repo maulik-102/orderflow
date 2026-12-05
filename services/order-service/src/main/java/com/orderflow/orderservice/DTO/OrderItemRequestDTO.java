@@ -6,6 +6,9 @@ public class OrderItemRequestDTO {
     private int quantity;
     private double unitPrice;
 
+    public OrderItemRequestDTO() {
+    }
+
     public OrderItemRequestDTO(String productId, String productName, int quantity, double unitPrice) {
         this.productId = productId;
         this.productName = productName;
