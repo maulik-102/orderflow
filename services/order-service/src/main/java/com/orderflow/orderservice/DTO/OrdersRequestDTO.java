@@ -23,6 +23,9 @@ public class OrdersRequestDTO {
         this.items = items;
     }
 
+    public OrdersRequestDTO() {
+    }
+
     public OrdersRequestDTO(String customerId, List<OrderItemRequestDTO> items) {
         this.customerId = customerId;
         this.items = items;

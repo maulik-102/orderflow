@@ -1,10 +1,12 @@
 package com.orderflow.orderservice.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Data
 @Entity
 public class OrderItems {
 
@@ -18,7 +20,7 @@ public class OrderItems {
     @Column(nullable = false)
     private String itemName;
 
-    @Column(nullable = false)
+    @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
     @Column(nullable = false)
